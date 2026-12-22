@@ -1,0 +1,40 @@
+---
+import { formatMonthYear } from '../../lib/format';
+import type { StorySummary } from '../../sanity/queries';
+import Meta from '../ui/Meta.astro';
+import SanityImage from '../ui/SanityImage.astro';
+import TextLink from '../ui/TextLink.astro';
+
+/** The latest story, at the top of the homepage. */
+interface Props {
+  story: StorySummary;
+}
+
+const { story } = Astro.props;
+const href = `/stories/${story.slug}`;
+---
+
+<article class="flex flex-col gap-7">
+  <SanityImage
+    image={story.coverImage}
+    width={1600}
+    height={800}
+    sizes="(min-width: 1440px) 1312px, 100vw"
+    priority
+    class="aspect-[2/1] w-full bg-tint-sea object-cover"
+  />
+  <div class="flex flex-wrap items-start gap-x-column gap-y-5">
+    <h1 class="m-0 max-w-title min-w-0 flex-[7_1_420px] serif text-display-lg text-balance">
+      <a href={href}>{story.title}</a>
+    </h1>
+    <div class="flex min-w-0 flex-[4_1_280px] flex-col gap-3 pt-2">
+      <Meta>
+        {story.place}, {formatMonthYear(story.startDate)}
+      </Meta>
+      {story.intro && <p class="m-0 max-w-[40ch] text-pretty">{story.intro}</p>}
+      <TextLink href={href} class="self-start">
+        Read the story
+      </TextLink>
+    </div>
+  </div>
+</article>

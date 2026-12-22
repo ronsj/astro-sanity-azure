@@ -1,0 +1,24 @@
+---
+/** A text link with a touch-friendly height. */
+interface Props {
+  href: string;
+  /** "accent" is the teal call-to-action style; "plain" inherits the text colour. */
+  tone?: 'accent' | 'plain';
+  size?: 'md' | 'lg';
+  class?: string;
+}
+
+const { href, tone = 'accent', size = 'md', class: className } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={[
+    'inline-flex items-center',
+    size === 'lg' ? 'min-h-tap-lg' : 'min-h-tap',
+    tone === 'accent' && 'font-medium text-accent',
+    className,
+  ]}
+>
+  <slot />
+</a>

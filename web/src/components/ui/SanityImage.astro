@@ -1,0 +1,49 @@
+---
+import { createImageUrlBuilder } from '@sanity/image-url';
+import { Image } from 'astro:assets';
+import { sanityClient } from 'sanity:client';
+import type { ImageValue } from '../../sanity/queries';
+
+interface Props {
+  image: ImageValue;
+  /** The crop Sanity makes, honouring the hotspot. Also sets the aspect ratio. */
+  width: number;
+  height: number;
+  /** How wide the image is laid out, for picking a responsive size. */
+  sizes?: string;
+  /** Set for the main image at the top of a page, so it loads first. */
+  priority?: boolean;
+  class?: string;
+}
+
+const {
+  image,
+  width,
+  height,
+  sizes = `(min-width: ${width}px) ${width}px, 100vw`,
+  priority = false,
+  class: className,
+} = Astro.props;
+const src = createImageUrlBuilder(sanityClient)
+  .image(image)
+  .width(width)
+  .height(height)
+  .fit('crop')
+  .url();
+const alt = image.alt ?? '';
+---
+
+{__PREVIEW__ ? (
+  <img src={src} alt={alt} width={width} height={height} class={className} />
+) : (
+  <Image
+    src={src}
+    alt={alt}
+    width={width}
+    height={height}
+    priority={priority}
+    widths={[480, 800, 1200, width].filter((w) => w <= width)}
+    sizes={sizes}
+    class={className}
+  />
+)}

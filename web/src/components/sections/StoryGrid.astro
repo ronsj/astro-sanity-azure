@@ -1,0 +1,50 @@
+---
+import type { StorySummary } from '../../sanity/queries';
+import SectionTitle from '../ui/SectionTitle.astro';
+import StoryCard from '../ui/StoryCard.astro';
+
+/**
+ * Stories in rows of two. Odd rows put the wide photo first and even rows the
+ * tall one, so the page zigzags down. A row with one story shows it alone.
+ */
+interface Props {
+  id?: string;
+  title: string;
+  stories: StorySummary[];
+}
+
+const { id, title, stories } = Astro.props;
+
+const rows: StorySummary[][] = [];
+for (let i = 0; i < stories.length; i += 2) rows.push(stories.slice(i, i + 2));
+
+const tints = [
+  ['bg-tint-moss', 'bg-tint-sand'],
+  ['bg-tint-lilac', 'bg-tint-slate'],
+];
+---
+
+<section id={id} class="flex flex-col gap-10 pt-section">
+  <SectionTitle>{title}</SectionTitle>
+  <div class="flex flex-col gap-stack">
+    {rows.map((row, rowIndex) => {
+      const flipped = rowIndex % 2 === 1;
+      return (
+        <div
+          class:list={[
+            'flex flex-wrap gap-x-column gap-y-14',
+            flipped ? 'items-end' : 'items-start',
+          ]}
+        >
+          {row.map((story, index) => (
+            <StoryCard
+              story={story}
+              shape={(index === 0) !== flipped ? 'wide' : 'tall'}
+              tint={tints[rowIndex % 2][index]}
+            />
+          ))}
+        </div>
+      );
+    })}
+  </div>
+</section>

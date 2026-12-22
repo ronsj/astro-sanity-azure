@@ -1,0 +1,44 @@
+---
+import ArticleBody from '../../components/sections/ArticleBody.astro';
+import NextStory from '../../components/sections/NextStory.astro';
+import StoryHeader from '../../components/sections/StoryHeader.astro';
+import Layout from '../../layouts/Layout.astro';
+import { loadQuery } from '../../sanity/load-query';
+import {
+  siteSettingsQuery,
+  storyQuery,
+  storySlugsQuery,
+  type SiteSettings,
+  type Story,
+} from '../../sanity/queries';
+import { sanityClient } from 'sanity:client';
+
+// Used by the static build. The preview server ignores it and reads Astro.params.
+export async function getStaticPaths() {
+  const slugs = await sanityClient.fetch<string[]>(storySlugsQuery);
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const [settings, story] = await Promise.all([
+  loadQuery<SiteSettings | null>(Astro.cookies, siteSettingsQuery),
+  loadQuery<Story | null>(Astro.cookies, storyQuery, { slug }),
+]);
+if (!story) return new Response('Story not found', { status: 404 });
+
+const siteTitle = settings?.title ?? 'MyTravelBlog';
+const nav = [{ href: '/', label: 'All stories' }];
+---
+
+<Layout
+  title={`${story.title} · ${siteTitle}`}
+  description={story.intro}
+  settings={settings}
+  nav={nav}
+>
+  <article>
+    <StoryHeader story={story} />
+    {story.body && <ArticleBody value={story.body} />}
+  </article>
+  {story.next && <NextStory story={story.next} />}
+</Layout>

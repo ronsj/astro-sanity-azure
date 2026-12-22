@@ -1,0 +1,31 @@
+---
+import { formatDateRange } from '../../lib/format';
+import type { Story } from '../../sanity/queries';
+import Meta from '../ui/Meta.astro';
+import SanityImage from '../ui/SanityImage.astro';
+
+interface Props {
+  story: Story;
+}
+
+const { story } = Astro.props;
+---
+
+<div class="flex flex-wrap items-end gap-x-column gap-y-5 pt-title-top pb-title-bottom">
+  <h1 class="m-0 max-w-title min-w-0 flex-[7_1_420px] serif text-display-xl text-balance">
+    {story.title}
+  </h1>
+  <Meta class="min-w-0 flex-[4_1_280px]">
+    {story.place}
+    <br />
+    {formatDateRange(story.startDate, story.endDate)}
+  </Meta>
+</div>
+<SanityImage
+  image={story.coverImage}
+  width={1600}
+  height={900}
+  sizes="(min-width: 1440px) 1312px, 100vw"
+  priority
+  class="aspect-video w-full bg-tint-sea object-cover"
+/>

@@ -1,0 +1,75 @@
+---
+import { PortableText } from '@portabletext/astro';
+import type { Block, List, Props as NodeProps } from '@portabletext/astro/types';
+import type { PortableTextBlock } from '@portabletext/types';
+
+/** Text blocks only. Images are laid out separately by ArticleBody. */
+interface Props {
+  value: PortableTextBlock[];
+  /** Sets the first paragraph in large serif type, as the opening of a story. */
+  lede?: boolean;
+}
+
+const { value, lede = false } = Astro.props;
+
+/** What a render slot receives. The default components accept a class, which the package type omits. */
+interface Slot<T extends Block | List> {
+  Component: (props: NodeProps<T> & { class?: string }) => unknown;
+  props: NodeProps<T>;
+  children?: unknown;
+}
+type BlockSlot = Slot<Block>;
+type ListSlot = Slot<List>;
+---
+
+<PortableText value={value}>
+  <fragment slot="block:normal">
+    {({ Component, props, children }: BlockSlot) => (
+      <Component
+        {...props}
+        class={
+          lede && props.index === 0
+            ? 'm-0 serif text-lede text-pretty'
+            : 'm-0 max-w-[62ch] text-pretty'
+        }
+      >
+        {children}
+      </Component>
+    )}
+  </fragment>
+  <fragment slot="block:h2">
+    {({ Component, props, children }: BlockSlot) => (
+      <Component {...props} class="m-0 serif text-heading-lg">
+        {children}
+      </Component>
+    )}
+  </fragment>
+  <fragment slot="block:h3">
+    {({ Component, props, children }: BlockSlot) => (
+      <Component {...props} class="m-0 serif text-subheading">
+        {children}
+      </Component>
+    )}
+  </fragment>
+  <fragment slot="block:blockquote">
+    {({ Component, props, children }: BlockSlot) => (
+      <Component {...props} class="m-0 max-w-[50ch] border-l border-rule pl-6 serif text-lede">
+        {children}
+      </Component>
+    )}
+  </fragment>
+  <fragment slot="list:bullet">
+    {({ Component, props, children }: ListSlot) => (
+      <Component {...props} class="m-0 flex max-w-[62ch] list-disc flex-col gap-2 pl-6">
+        {children}
+      </Component>
+    )}
+  </fragment>
+  <fragment slot="list:number">
+    {({ Component, props, children }: ListSlot) => (
+      <Component {...props} class="m-0 flex max-w-[62ch] list-decimal flex-col gap-2 pl-6">
+        {children}
+      </Component>
+    )}
+  </fragment>
+</PortableText>

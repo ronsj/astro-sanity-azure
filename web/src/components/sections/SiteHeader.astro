@@ -1,0 +1,28 @@
+---
+import TextLink from '../ui/TextLink.astro';
+
+export interface NavLink {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  siteTitle: string;
+  links: NavLink[];
+}
+
+const { siteTitle, links } = Astro.props;
+---
+
+<header class="flex flex-wrap items-center justify-between gap-x-8 py-5">
+  <a href="/" class="inline-flex min-h-tap-lg items-center serif text-wordmark">
+    {siteTitle}
+  </a>
+  <nav aria-label="Main" class="flex gap-8">
+    {links.map((link) => (
+      <TextLink href={link.href} tone="plain" size="lg">
+        {link.label}
+      </TextLink>
+    ))}
+  </nav>
+</header>

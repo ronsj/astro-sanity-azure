@@ -1,21 +1,57 @@
 ---
-import PageView from '../components/PageView.astro';
+import ArticleBody from '../components/sections/ArticleBody.astro';
+import SanityImage from '../components/ui/SanityImage.astro';
 import Layout from '../layouts/Layout.astro';
 import { loadQuery } from '../sanity/load-query';
-import { HOME_SLUG, pageQuery, pageSlugsQuery, type Page } from '../sanity/queries';
+import {
+  pageQuery,
+  pageSlugsQuery,
+  siteSettingsQuery,
+  type Page,
+  type SiteSettings,
+} from '../sanity/queries';
 import { sanityClient } from 'sanity:client';
 
 // Used by the static build. The preview server ignores it and reads Astro.params.
 export async function getStaticPaths() {
-  const slugs = await sanityClient.fetch<string[]>(pageSlugsQuery, { home: HOME_SLUG });
+  const slugs = await sanityClient.fetch<string[]>(pageSlugsQuery);
   return slugs.map((slug) => ({ params: { slug } }));
 }
 
 const { slug } = Astro.params;
-const page = await loadQuery<Page | null>(Astro.cookies, pageQuery, { slug });
+const [settings, page] = await Promise.all([
+  loadQuery<SiteSettings | null>(Astro.cookies, siteSettingsQuery),
+  loadQuery<Page | null>(Astro.cookies, pageQuery, { slug }),
+]);
 if (!page) return new Response('Page not found', { status: 404 });
+
+const siteTitle = settings?.title ?? 'MyTravelBlog';
+const nav = [{ href: '/', label: 'All stories' }];
 ---
 
-<Layout title={page.title} description={page.intro}>
-  <PageView page={page} />
+<Layout
+  title={`${page.title} · ${siteTitle}`}
+  description={page.intro}
+  settings={settings}
+  nav={nav}
+>
+  <article>
+    <div class="flex flex-col gap-5 pt-title-top pb-title-bottom">
+      <h1 class="m-0 max-w-title serif text-display-xl text-balance">
+        {page.heading ?? page.title}
+      </h1>
+      {page.intro && <p class="m-0 max-w-[34ch] serif text-statement text-pretty">{page.intro}</p>}
+    </div>
+    {page.heroImage && (
+      <SanityImage
+        image={page.heroImage}
+        width={1600}
+        height={900}
+        sizes="(min-width: 1440px) 1312px, 100vw"
+        priority
+        class="aspect-video w-full bg-tint-sea object-cover"
+      />
+    )}
+    {page.body && <ArticleBody value={page.body} />}
+  </article>
 </Layout>

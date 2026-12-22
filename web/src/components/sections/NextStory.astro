@@ -1,0 +1,36 @@
+---
+import { formatMonthYear } from '../../lib/format';
+import type { StorySummary } from '../../sanity/queries';
+import Meta from '../ui/Meta.astro';
+import SanityImage from '../ui/SanityImage.astro';
+
+interface Props {
+  story: StorySummary;
+}
+
+const { story } = Astro.props;
+---
+
+<nav
+  aria-label="Next story"
+  class="flex flex-wrap items-end gap-x-column gap-y-7 border-t border-rule pt-10"
+>
+  <div class="flex min-w-0 flex-[4_1_280px] flex-col gap-2">
+    <Meta as="span">Next story</Meta>
+    <a href={`/stories/${story.slug}`} class="serif text-display-md">
+      {story.title}
+    </a>
+    <Meta as="span">
+      {story.place}, {formatMonthYear(story.startDate)}
+    </Meta>
+  </div>
+  <div class="min-w-0 flex-[7_1_420px]">
+    <SanityImage
+      image={story.coverImage}
+      width={1500}
+      height={600}
+      sizes="(min-width: 1440px) 800px, (min-width: 800px) 60vw, 100vw"
+      class="aspect-[5/2] w-full bg-tint-slate object-cover"
+    />
+  </div>
+</nav>

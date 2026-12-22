@@ -1,10 +1,18 @@
 ---
+import TextLink from '../components/ui/TextLink.astro';
 import Layout from '../layouts/Layout.astro';
+import { loadQuery } from '../sanity/load-query';
+import { siteSettingsQuery, type SiteSettings } from '../sanity/queries';
+
+const settings = await loadQuery<SiteSettings | null>(Astro.cookies, siteSettingsQuery);
+const nav = [{ href: '/', label: 'All stories' }];
 ---
 
-<Layout title="Page not found">
-  <h1>Page not found</h1>
-  <p>
-    <a href="/">Go to the homepage</a>
-  </p>
+<Layout title="Page not found" settings={settings} nav={nav}>
+  <div class="flex flex-col gap-4 pt-title-top">
+    <h1 class="m-0 serif text-display-lg">Page not found</h1>
+    <TextLink href="/" class="self-start">
+      Go to the homepage
+    </TextLink>
+  </div>
 </Layout>

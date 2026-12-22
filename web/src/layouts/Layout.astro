@@ -1,15 +1,22 @@
 ---
 import { VisualEditing } from '@sanity/astro/visual-editing';
 import { stegaClean } from '@sanity/client/stega';
+import { Font } from 'astro:assets';
+import SiteFooter from '../components/sections/SiteFooter.astro';
+import SiteHeader, { type NavLink } from '../components/sections/SiteHeader.astro';
+import Container from '../components/ui/Container.astro';
 import { isDraftMode } from '../sanity/load-query';
+import type { SiteSettings } from '../sanity/queries';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description?: string;
+  settings: SiteSettings | null;
+  nav: NavLink[];
 }
 
-const { title, description } = Astro.props;
+const { title, description, settings, nav } = Astro.props;
 const draftMode = isDraftMode(Astro.cookies);
 ---
 
@@ -20,11 +27,17 @@ const draftMode = isDraftMode(Astro.cookies);
     <meta name="viewport" content="width=device-width" />
     <title>{stegaClean(title)}</title>
     {description && <meta name="description" content={stegaClean(description)} />}
+    <Font cssVariable="--font-hedvig-letters-serif" preload />
+    <Font cssVariable="--font-schibsted-grotesk" preload />
   </head>
-  <body>
-    <main>
-      <slot />
-    </main>
+  <body id="top">
+    <Container>
+      <SiteHeader siteTitle={settings?.title ?? 'MyTravelBlog'} links={nav} />
+      <main>
+        <slot />
+      </main>
+      <SiteFooter authorName={settings?.authorName} />
+    </Container>
     {__PREVIEW__ && <VisualEditing enabled={draftMode} />}
   </body>
 </html>

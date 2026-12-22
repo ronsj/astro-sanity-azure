@@ -1,0 +1,39 @@
+---
+import { stegaClean } from '@sanity/client/stega';
+import type { SiteSettings } from '../../sanity/queries';
+import SanityImage from '../ui/SanityImage.astro';
+import SectionTitle from '../ui/SectionTitle.astro';
+import TextLink from '../ui/TextLink.astro';
+
+interface Props {
+  id?: string;
+  settings: SiteSettings;
+}
+
+const { id, settings } = Astro.props;
+---
+
+<section id={id} class="flex flex-wrap items-end gap-x-column gap-y-8 pt-section">
+  {settings.portrait && (
+    <div class="min-w-0 flex-[0_1_280px]">
+      <SanityImage
+        image={settings.portrait}
+        width={560}
+        height={560}
+        sizes="280px"
+        class="aspect-square w-full bg-tint-mist object-cover"
+      />
+    </div>
+  )}
+  <div class="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+    <SectionTitle>About</SectionTitle>
+    {settings.about && (
+      <p class="m-0 max-w-[34ch] serif text-statement text-pretty">{settings.about}</p>
+    )}
+    {settings.email && (
+      <TextLink href={`mailto:${stegaClean(settings.email)}`} class="self-start">
+        {settings.email}
+      </TextLink>
+    )}
+  </div>
+</section>

@@ -1,18 +1,45 @@
 ---
-import PageView from '../components/PageView.astro';
+import AboutSection from '../components/sections/AboutSection.astro';
+import FeaturedStory from '../components/sections/FeaturedStory.astro';
+import StoryGrid from '../components/sections/StoryGrid.astro';
 import Layout from '../layouts/Layout.astro';
 import { loadQuery } from '../sanity/load-query';
-import { HOME_SLUG, pageQuery, type Page } from '../sanity/queries';
+import {
+  siteSettingsQuery,
+  storiesQuery,
+  type SiteSettings,
+  type StorySummary,
+} from '../sanity/queries';
 
-const page = await loadQuery<Page | null>(Astro.cookies, pageQuery, { slug: HOME_SLUG });
-if (!page && !__PREVIEW__) {
-  // Stops a deploy that would replace the live homepage with nothing.
-  throw new Error(
-    `No published page has the slug "${HOME_SLUG}". Create and publish it in Studio.`,
-  );
+const [settings, stories] = await Promise.all([
+  loadQuery<SiteSettings | null>(Astro.cookies, siteSettingsQuery),
+  loadQuery<StorySummary[]>(Astro.cookies, storiesQuery),
+]);
+if (!settings && !__PREVIEW__) {
+  // Stops a deploy that would replace the live homepage with an unnamed site.
+  throw new Error('No published Site settings document. Fill it in and publish it in Studio.');
 }
+const [latest, ...earlier] = stories;
+const nav = [
+  { href: '/#stories', label: 'Stories' },
+  { href: '/#about', label: 'About' },
+];
 ---
 
-<Layout title={page?.title ?? 'Home'} description={page?.intro}>
-  {page ? <PageView page={page} /> : <p>Create a page with the slug "{HOME_SLUG}" in Studio.</p>}
+<Layout
+  title={settings?.title ?? 'MyTravelBlog'}
+  description={settings?.about}
+  settings={settings}
+  nav={nav}
+>
+  {latest ? (
+    <FeaturedStory story={latest} />
+  ) : (
+    <div class="flex flex-col gap-4 pt-title-top">
+      <h1 class="m-0 serif text-display-lg">No stories yet</h1>
+      <p class="m-0 text-muted">Create and publish a story in Studio.</p>
+    </div>
+  )}
+  {earlier.length > 0 && <StoryGrid id="stories" title="Earlier stories" stories={earlier} />}
+  {settings && <AboutSection id="about" settings={settings} />}
 </Layout>

@@ -1,0 +1,73 @@
+---
+import type { PortableTextBlock } from '@portabletext/types';
+import type { CaptionedImage } from '../../sanity/queries';
+import Figure from '../ui/Figure.astro';
+import Prose from '../ui/Prose.astro';
+
+/**
+ * Portable Text laid out as in the design: text in a narrow right-hand column,
+ * and images between the passages. One image on its own becomes a panorama;
+ * images next to each other share a row, alternating tall and wide.
+ */
+interface Props {
+  value: PortableTextBlock[];
+}
+
+const { value } = Astro.props;
+
+type Run =
+  { kind: 'text'; blocks: PortableTextBlock[] } | { kind: 'images'; images: CaptionedImage[] };
+
+const runs: Run[] = [];
+for (const block of value) {
+  const last = runs.at(-1);
+  if (block._type === 'image') {
+    const image = block as unknown as CaptionedImage;
+    if (last?.kind === 'images') last.images.push(image);
+    else runs.push({ kind: 'images', images: [image] });
+  } else if (last?.kind === 'text') {
+    last.blocks.push(block);
+  } else {
+    runs.push({ kind: 'text', blocks: [block] });
+  }
+}
+
+const tall = {
+  width: 800,
+  height: 1000,
+  sizes: '(min-width: 1440px) 460px, (min-width: 800px) 35vw, 100vw',
+  class: 'flex-[4_1_280px]',
+  imageClass: 'aspect-[4/5] w-full bg-tint-sand object-cover',
+};
+const wide = {
+  width: 1200,
+  height: 800,
+  sizes: '(min-width: 1440px) 800px, (min-width: 800px) 60vw, 100vw',
+  class: 'flex-[7_1_420px]',
+  imageClass: 'aspect-[3/2] w-full bg-tint-moss object-cover',
+};
+---
+
+{runs.map((run, runIndex) =>
+  run.kind === 'text' ? (
+    <div class="flex flex-wrap justify-end py-passage">
+      <div class="flex min-w-0 flex-[0_1_var(--container-prose)] flex-col gap-7 text-reading">
+        <Prose value={run.blocks} lede={runIndex === 0} />
+      </div>
+    </div>
+  ) : run.images.length === 1 ? (
+    <Figure
+      image={run.images[0]}
+      width={2100}
+      height={900}
+      sizes="(min-width: 1440px) 1312px, 100vw"
+      imageClass="aspect-[21/9] w-full bg-tint-lilac object-cover"
+    />
+  ) : (
+    <div class="flex flex-wrap items-end gap-x-column gap-y-10">
+      {run.images.map((image, index) => (
+        <Figure image={image} {...(index % 2 === 0 ? tall : wide)} />
+      ))}
+    </div>
+  ),
+)}

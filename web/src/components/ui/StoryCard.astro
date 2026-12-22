@@ -1,0 +1,50 @@
+---
+import { formatMonthYear } from '../../lib/format';
+import type { StorySummary } from '../../sanity/queries';
+import Meta from './Meta.astro';
+import SanityImage from './SanityImage.astro';
+
+interface Props {
+  story: StorySummary;
+  /** "wide" is a 3:2 photo on the long column, "tall" a 4:5 photo on the short one. */
+  shape: 'wide' | 'tall';
+  /** Background utility shown while the photo loads. */
+  tint?: string;
+}
+
+const { story, shape, tint = 'bg-tint-mist' } = Astro.props;
+const href = `/stories/${story.slug}`;
+const crop =
+  shape === 'wide'
+    ? {
+        width: 1200,
+        height: 800,
+        sizes: '(min-width: 1440px) 800px, (min-width: 800px) 60vw, 100vw',
+      }
+    : {
+        width: 800,
+        height: 1000,
+        sizes: '(min-width: 1440px) 460px, (min-width: 800px) 35vw, 100vw',
+      };
+---
+
+<article
+  class:list={[
+    'flex min-w-0 flex-col gap-4',
+    shape === 'wide' ? 'flex-[7_1_420px]' : 'flex-[4_1_280px]',
+  ]}
+>
+  <SanityImage
+    image={story.coverImage}
+    {...crop}
+    class:list={['w-full object-cover', shape === 'wide' ? 'aspect-[3/2]' : 'aspect-[4/5]', tint]}
+  />
+  <div class="flex flex-col gap-1">
+    <h3 class="m-0 serif text-subheading">
+      <a href={href}>{story.title}</a>
+    </h3>
+    <Meta>
+      {story.place}, {formatMonthYear(story.startDate)}
+    </Meta>
+  </div>
+</article>
