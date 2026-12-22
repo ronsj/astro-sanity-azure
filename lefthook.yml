@@ -1,0 +1,19 @@
+# Git hooks. Installed by `pnpm install` through lefthook's postinstall script.
+pre-commit:
+  piped: true # eslint first, then prettier, on the same files
+  commands:
+    eslint:
+      priority: 1
+      glob: '*.{js,mjs,cjs,ts,tsx,astro}'
+      run: pnpm exec eslint --fix {staged_files}
+      stage_fixed: true
+    prettier:
+      priority: 2
+      glob: '*.{js,mjs,cjs,ts,tsx,astro,json,css,md,yml,yaml}'
+      run: pnpm exec prettier --write {staged_files}
+      stage_fixed: true
+
+pre-push:
+  commands:
+    check:
+      run: pnpm check
