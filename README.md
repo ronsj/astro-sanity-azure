@@ -1,10 +1,10 @@
 # Astro + Sanity on Azure
 
-| Folder | What it is | Runs on |
-|---|---|---|
-| `web` (`pnpm build`) | Public static site | Azure Static Web Apps |
-| `web` (`pnpm build:preview`) | Same site, server-rendered, for click-to-edit | Azure App Service |
-| `studio` | Sanity Studio | Azure Static Web Apps |
+| Folder                       | What it is                                    | Runs on               |
+| ---------------------------- | --------------------------------------------- | --------------------- |
+| `web` (`pnpm build`)         | Public static site                            | Azure Static Web Apps |
+| `web` (`pnpm build:preview`) | Same site, server-rendered, for click-to-edit | Azure App Service     |
+| `studio`                     | Sanity Studio                                 | Azure Static Web Apps |
 
 Content is stored in Sanity's cloud (Google Cloud), not on Azure.
 
@@ -22,6 +22,20 @@ You need Node 22.23.4 or newer and pnpm. The `.nvmrc` pins Node 24, the version 
 6. Open <http://localhost:3333>, create a page with the slug `home`, and publish it. Then open **Presentation** and click some text.
 
 `pnpm dev` in `web` runs in preview mode. The static build fails on purpose if no `home` page is published, so a mistake in Studio can't blank the live homepage.
+
+## Code quality
+
+Prettier, ESLint and Lefthook are set up at the repository root and cover both `web` and `studio`. Playwright lives in `web` only.
+
+| Command                             | What it does                                                                        |
+| ----------------------------------- | ----------------------------------------------------------------------------------- |
+| `pnpm format` / `pnpm format:check` | Formats, or checks, every file with Prettier (including `.astro`).                  |
+| `pnpm lint`                         | Runs ESLint with the Astro, TypeScript and accessibility rule sets.                 |
+| `pnpm test:e2e`                     | Runs the Playwright tests in `web/tests`, including an axe-core accessibility scan. |
+
+Git hooks are installed by `pnpm install` through Lefthook. The pre-commit hook fixes and formats staged files, and the pre-push hook runs `pnpm check`. Skip them once with `LEFTHOOK=0 git commit`.
+
+The Playwright tests need a browser the first time: `pnpm --filter web exec playwright install chromium`. They run against a dev server already listening on port 4321 if there is one; otherwise they build the public site and serve it, which needs the Sanity variables from `web/.env`.
 
 ## Deploy to Azure
 
@@ -55,17 +69,17 @@ az ad app federated-credential create --id $APP_ID --parameters '{
 
 Under **Settings > Secrets and variables > Actions**.
 
-| Variable | Value |
-|---|---|
-| `SANITY_PROJECT_ID`, `SANITY_DATASET` | From Sanity |
-| `STUDIO_URL`, `PREVIEW_URL` | Outputs `studioUrl` and `previewUrl` |
-| `PREVIEW_APP_NAME` | Output `previewAppName` |
-| `AZURE_CLIENT_ID` | `$APP_ID` from step 2 |
-| `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | From `az account show` |
+| Variable                                   | Value                                |
+| ------------------------------------------ | ------------------------------------ |
+| `SANITY_PROJECT_ID`, `SANITY_DATASET`      | From Sanity                          |
+| `STUDIO_URL`, `PREVIEW_URL`                | Outputs `studioUrl` and `previewUrl` |
+| `PREVIEW_APP_NAME`                         | Output `previewAppName`              |
+| `AZURE_CLIENT_ID`                          | `$APP_ID` from step 2                |
+| `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | From `az account show`               |
 
-| Secret | Value |
-|---|---|
-| `SITE_DEPLOY_TOKEN` | `az staticwebapp secrets list --name my-site-site --query properties.apiKey -o tsv` |
+| Secret                | Value                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| `SITE_DEPLOY_TOKEN`   | `az staticwebapp secrets list --name my-site-site --query properties.apiKey -o tsv`   |
 | `STUDIO_DEPLOY_TOKEN` | `az staticwebapp secrets list --name my-site-studio --query properties.apiKey -o tsv` |
 
 ### 4. Allow the Azure addresses in Sanity
@@ -80,14 +94,14 @@ All three workflows run. Open `studioUrl` and try **Presentation**.
 
 Create a fine-grained GitHub token for this repository only, with **Contents: read and write**. Then add a webhook in Sanity under **API > Webhooks**:
 
-| Field | Value |
-|---|---|
-| URL | `https://api.github.com/repos/YOUR_ORG/YOUR_REPO/dispatches` |
-| Trigger on | Create, Update, Delete |
-| Filter | `_type == "page"` |
-| Projection | `{"event_type": "sanity-publish"}` |
-| Method | POST |
-| Headers | `Authorization: Bearer YOUR_TOKEN` and `Accept: application/vnd.github+json` |
+| Field      | Value                                                                        |
+| ---------- | ---------------------------------------------------------------------------- |
+| URL        | `https://api.github.com/repos/YOUR_ORG/YOUR_REPO/dispatches`                 |
+| Trigger on | Create, Update, Delete                                                       |
+| Filter     | `_type == "page"`                                                            |
+| Projection | `{"event_type": "sanity-publish"}`                                           |
+| Method     | POST                                                                         |
+| Headers    | `Authorization: Bearer YOUR_TOKEN` and `Accept: application/vnd.github+json` |
 
 Leave drafts off. The GitHub token expires, so set a reminder to renew it.
 
