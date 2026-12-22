@@ -55,6 +55,11 @@ export default defineConfig({
     },
   },
   vite: {
+    // Pre-bundle the overlays. Served raw, their CommonJS import of react/compiler-runtime
+    // fails in dev and Presentation reports "Unable to connect to visual editing".
+    optimizeDeps: {
+      include: ['@sanity/astro > @sanity/visual-editing/enable-visual-editing'],
+    },
     define: {
       __PREVIEW__: JSON.stringify(isPreview),
       __STUDIO_ORIGIN__: JSON.stringify(new URL(studioUrl).origin),
