@@ -61,6 +61,9 @@
   --spacing-tap: 2.75rem;
   --spacing-tap-lg: 3rem;
 
+  /* Shape */
+  --radius-photo: 0.375rem;
+
   /* Measure */
   --container-site: 90rem;
   --container-title: 48.75rem;

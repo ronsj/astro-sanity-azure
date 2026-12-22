@@ -34,7 +34,13 @@ const alt = image.alt ?? '';
 ---
 
 {__PREVIEW__ ? (
-  <img src={src} alt={alt} width={width} height={height} class={className} />
+  <img
+    src={src}
+    alt={alt}
+    width={width}
+    height={height}
+    class:list={['rounded-photo', className]}
+  />
 ) : (
   <Image
     src={src}
@@ -44,6 +50,6 @@ const alt = image.alt ?? '';
     priority={priority}
     widths={[480, 800, 1200, width].filter((w) => w <= width)}
     sizes={sizes}
-    class={className}
+    class:list={['rounded-photo', className]}
   />
 )}
