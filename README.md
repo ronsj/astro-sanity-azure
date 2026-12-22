@@ -94,7 +94,8 @@ Leave drafts off. The GitHub token expires, so set a reminder to renew it.
 ## Good to know
 
 - **Custom domains:** if Studio or the preview gets one, update `STUDIO_URL` or `PREVIEW_URL` and the CORS origins, then rerun the Studio and preview workflows.
-- **Preview access:** without a valid Studio session, the preview address shows published content only. Drafts need a short-lived secret that Studio creates.
+- **Preview access:** without a valid Studio session, the preview address shows published content only. Drafts need a short-lived secret that Studio creates. The resulting cookie is signed with a key derived from the read token and lasts 12 hours, so rotating the token signs everyone out of draft mode.
+- **Embedding Studio:** the Studio sends `frame-ancestors 'self' https://www.sanity.io`, so it can be shown inside the Sanity dashboard but not framed by other sites. Add origins in `studio/staticwebapp.config.json` if you embed it elsewhere.
 - **New content types:** add the schema in `studio/schemaTypes`, a query in `web/src/sanity/queries.ts`, a location in `studio/resolve.ts`, and the type to the webhook filter.
 - **Click-to-edit text:** in draft mode, strings carry invisible characters. Use `stegaClean()` before comparing them or using them in attributes.
 - **Switching perspective in Studio:** the preview uses the perspective that was active when it opened. Reopen Presentation after changing it.
