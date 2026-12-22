@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import node from '@astrojs/node';
 import sanity from '@sanity/astro';
-import { defineConfig, envField } from 'astro/config';
+import { defineConfig, envField, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import { loadEnv } from 'vite';
 
@@ -49,6 +49,27 @@ export default defineConfig({
   ],
   // Lets the static build download images so visitors get them from Azure.
   image: { remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }] },
+  // Google Fonts via Fontsource, downloaded at build time so visitors never contact Google.
+  fonts: [
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Hedvig Letters Serif',
+      cssVariable: '--font-hedvig-letters-serif',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Schibsted Grotesk',
+      cssVariable: '--font-schibsted-grotesk',
+      weights: [400, 500],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+    },
+  ],
   env: {
     schema: {
       // Read when the server runs, so it is never written into the build.
