@@ -26,6 +26,7 @@
     "lefthook": "2.3.3",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
+    "prettier-plugin-tailwindcss": "0.0.0-insiders.5b27f94",
     "typescript-eslint": "8.76.0"
   }
 }

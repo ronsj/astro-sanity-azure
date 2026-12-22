@@ -27,11 +27,11 @@ You need Node 22.23.4 or newer and pnpm. The `.nvmrc` pins Node 24, the version 
 
 Prettier, ESLint and Lefthook are set up at the repository root and cover both `web` and `studio`. Playwright lives in `web` only.
 
-| Command                             | What it does                                                                        |
-| ----------------------------------- | ----------------------------------------------------------------------------------- |
-| `pnpm format` / `pnpm format:check` | Formats, or checks, every file with Prettier (including `.astro`).                  |
-| `pnpm lint`                         | Runs ESLint with the Astro, TypeScript and accessibility rule sets.                 |
-| `pnpm test:e2e`                     | Runs the Playwright tests in `web/tests`, including an axe-core accessibility scan. |
+| Command                             | What it does                                                                                  |
+| ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| `pnpm format` / `pnpm format:check` | Formats, or checks, every file with Prettier (including `.astro`) and sorts Tailwind classes. |
+| `pnpm lint`                         | Runs ESLint with the Astro, TypeScript and accessibility rule sets.                           |
+| `pnpm test:e2e`                     | Runs the Playwright tests in `web/tests`, including an axe-core accessibility scan.           |
 
 Git hooks are installed by `pnpm install` through Lefthook. The pre-commit hook fixes and formats staged files, and the pre-push hook runs `pnpm check`. Skip them once with `LEFTHOOK=0 git commit`.
 
