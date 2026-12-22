@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import node from '@astrojs/node';
+import react from '@astrojs/react';
 import sanity from '@sanity/astro';
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
@@ -45,7 +46,8 @@ export default defineConfig({
       useCdn: false, // builds run right after publishing, so never read a stale cache
       stega: { studioUrl },
     }),
-    ...(isPreview ? [draftModeRoutes] : []),
+    // React renders the visual-editing island, which is only part of the preview build.
+    ...(isPreview ? [draftModeRoutes, react()] : []),
   ],
   // Lets the static build download images so visitors get them from Azure.
   image: { remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }] },
@@ -82,23 +84,34 @@ export default defineConfig({
   },
   vite: {
     // Pre-bundle the overlays. Served raw, their CommonJS import of react/compiler-runtime
-    // fails in dev and Presentation reports "Unable to connect to visual editing".
+    // fails in dev: Presentation reports "Unable to connect to visual editing", and the
+    // React island fails to hydrate with "does not provide an export named 'c'".
     optimizeDeps: {
-      include: ['@sanity/astro > @sanity/visual-editing/enable-visual-editing'],
+      include: [
+        '@sanity/astro > @sanity/visual-editing/enable-visual-editing',
+        '@sanity/astro > @sanity/visual-editing/react',
+      ],
     },
     define: {
       __PREVIEW__: JSON.stringify(isPreview),
       __STUDIO_ORIGIN__: JSON.stringify(new URL(studioUrl).origin),
     },
-    // Keep editor code out of the public site.
+    // The preview swaps the integration's VisualEditing for the React island, which is
+    // the only version that applies drag-to-reorder. The static build swaps it for a
+    // stub, so no editor code reaches the public site. The exact-match regex leaves
+    // the integration's own subpath imports alone.
     resolve: {
-      alias: isPreview
-        ? {}
-        : {
-            '@sanity/astro/visual-editing': fileURLToPath(
-              new URL('./src/preview/no-visual-editing.ts', import.meta.url),
+      alias: [
+        {
+          find: /^@sanity\/astro\/visual-editing$/,
+          replacement: fileURLToPath(
+            new URL(
+              isPreview ? './src/preview/visual-editing.ts' : './src/preview/no-visual-editing.ts',
+              import.meta.url,
             ),
-          },
+          ),
+        },
+      ],
     },
     // Bundle dependencies so App Service only needs the dist folder.
     ssr:

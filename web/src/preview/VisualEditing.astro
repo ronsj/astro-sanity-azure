@@ -1,0 +1,16 @@
+---
+import VisualEditingIsland from './VisualEditingIsland.tsx';
+
+/**
+ * Stands in for @sanity/astro/visual-editing in the preview build (see
+ * astro.config.mjs). Same props, but renders the React island so that
+ * sections dragged in Presentation are written back to Sanity.
+ */
+interface Props {
+  enabled?: boolean;
+}
+
+const { enabled = false } = Astro.props;
+---
+
+{enabled && <VisualEditingIsland client:only="react" />}
