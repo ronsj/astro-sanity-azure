@@ -1,3 +1,5 @@
 import { page } from './page';
+import { siteSettings } from './siteSettings';
+import { story } from './story';
 
-export const schemaTypes = [page];
+export const schemaTypes = [siteSettings, story, page];

@@ -19,9 +19,9 @@ You need Node 22.23.4 or newer and pnpm. The `.nvmrc` pins Node 24, the version 
 3. Under **API > CORS origins**, add `http://localhost:3333` and `http://localhost:4321`, both with credentials allowed.
 4. Copy `.env.example` to `.env` in `web` and in `studio`, and fill them in.
 5. Run `pnpm install` in the repository root, then `pnpm dev` there to start both apps. Or run `pnpm dev` inside `web` or `studio` for one of them.
-6. Open <http://localhost:3333>, create a page with the slug `home`, and publish it. Then open **Presentation** and click some text.
+6. Open <http://localhost:3333>, fill in **Site settings**, and create and publish at least one **Story**. Then open **Presentation** and click some text.
 
-`pnpm dev` in `web` runs in preview mode. The static build fails on purpose if no `home` page is published, so a mistake in Studio can't blank the live homepage.
+`pnpm dev` in `web` runs in preview mode. The static build fails on purpose if no Site settings document is published, so a mistake in Studio can't blank the live homepage.
 
 ## Code quality
 
@@ -98,7 +98,7 @@ Create a fine-grained GitHub token for this repository only, with **Contents: re
 | ---------- | ---------------------------------------------------------------------------- |
 | URL        | `https://api.github.com/repos/YOUR_ORG/YOUR_REPO/dispatches`                 |
 | Trigger on | Create, Update, Delete                                                       |
-| Filter     | `_type == "page"`                                                            |
+| Filter     | `_type in ["story", "page", "siteSettings"]`                                 |
 | Projection | `{"event_type": "sanity-publish"}`                                           |
 | Method     | POST                                                                         |
 | Headers    | `Authorization: Bearer YOUR_TOKEN` and `Accept: application/vnd.github+json` |

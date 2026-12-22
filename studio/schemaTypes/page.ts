@@ -1,6 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
-
-const alt = defineField({ name: 'alt', title: 'Alternative text', type: 'string' });
+import { alt, slugValidation } from './fields';
 
 export const page = defineType({
   name: 'page',
@@ -11,16 +10,8 @@ export const page = defineType({
     defineField({
       name: 'slug',
       type: 'slug',
-      description: 'Use "home" for the homepage.',
       options: { source: 'title' },
-      validation: (rule) =>
-        rule
-          .required()
-          .custom((slug) =>
-            !slug?.current || /^[a-z0-9-]+$/.test(slug.current)
-              ? true
-              : 'Use only lowercase letters, numbers and hyphens.',
-          ),
+      validation: slugValidation,
     }),
     defineField({ name: 'heading', type: 'string' }),
     defineField({ name: 'intro', type: 'text', rows: 3 }),

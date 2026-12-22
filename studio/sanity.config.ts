@@ -3,6 +3,7 @@ import { presentationTool } from 'sanity/presentation';
 import { structureTool } from 'sanity/structure';
 import { resolve } from './resolve';
 import { schemaTypes } from './schemaTypes';
+import { structure } from './structure';
 
 // Sanity replaces these at build time, so write each name out in full.
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID;
@@ -24,7 +25,20 @@ export default defineConfig({
         previewMode: { enable: '/api/draft-mode/enable' },
       },
     }),
-    structureTool(),
+    structureTool({ structure }),
   ],
   schema: { types: schemaTypes },
+  document: {
+    // Site settings is a singleton: it can't be created again, removed or copied.
+    newDocumentOptions: (options, { creationContext }) =>
+      creationContext.type === 'global'
+        ? options.filter((option) => option.templateId !== 'siteSettings')
+        : options,
+    actions: (actions, { schemaType }) =>
+      schemaType === 'siteSettings'
+        ? actions.filter(
+            ({ action }) => !['unpublish', 'delete', 'duplicate'].includes(action ?? ''),
+          )
+        : actions,
+  },
 });
