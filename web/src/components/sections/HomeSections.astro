@@ -1,0 +1,69 @@
+---
+import { stegaClean } from '@sanity/client/stega';
+import { dataAttribute } from '../../preview/data-attribute';
+import type { HomePage, HomeSection, SiteSettings, StorySummary } from '../../sanity/queries';
+import AboutSection from './AboutSection.astro';
+import FeaturedStory from './FeaturedStory.astro';
+import StoryGrid from './StoryGrid.astro';
+
+/**
+ * Renders the homepage sections in the order editors set in Studio. Without a
+ * published Home page document the default order is used. In the preview each
+ * section carries a `data-sanity` attribute, so Presentation can drag it.
+ */
+interface Props {
+  page: HomePage | null;
+  /** Every story, newest first. */
+  stories: StorySummary[];
+  settings: SiteSettings | null;
+}
+
+const { page, stories, settings } = Astro.props;
+
+const defaultSections: HomeSection[] = [
+  { _key: 'featured', _type: 'featuredStory', story: null },
+  { _key: 'grid', _type: 'storyGrid', heading: 'Earlier stories', stories: null },
+  { _key: 'about', _type: 'about', heading: 'About' },
+];
+const sections = page?.sections?.length ? page.sections : defaultSections;
+
+// The featured story is left out of an automatic grid.
+const featuredBlock = sections.find((section) => section._type === 'featuredStory');
+const featured = featuredBlock?.story ?? stories[0] ?? null;
+const featuredSlug = featured ? stegaClean(featured.slug) : null;
+
+function gridStories(block: { stories: StorySummary[] | null; limit?: number }): StorySummary[] {
+  const list = block.stories?.length
+    ? block.stories
+    : stories.filter((story) => stegaClean(story.slug) !== featuredSlug);
+  return block.limit ? list.slice(0, block.limit) : list;
+}
+
+const attribute = (path: string) => (page ? dataAttribute(page._id, page._type, path) : undefined);
+---
+
+<div data-sanity={attribute('sections')}>
+  {sections.map((section) => (
+    <div data-sanity={attribute(`sections[_key=="${section._key}"]`)}>
+      {section._type === 'featuredStory' &&
+        (featured ? (
+          <FeaturedStory story={featured} linkLabel={section.linkLabel} />
+        ) : (
+          <div class="flex flex-col gap-4 pt-title-top">
+            <h1 class="m-0 serif text-display-lg">No stories yet</h1>
+            <p class="m-0 text-muted">Create and publish a story in Studio.</p>
+          </div>
+        ))}
+      {section._type === 'storyGrid' && gridStories(section).length > 0 && (
+        <StoryGrid
+          id="stories"
+          title={section.heading || 'Earlier stories'}
+          stories={gridStories(section)}
+        />
+      )}
+      {section._type === 'about' && settings && (
+        <AboutSection id="about" settings={settings} heading={section.heading} />
+      )}
+    </div>
+  ))}
+</div>

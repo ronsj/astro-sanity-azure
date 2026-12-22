@@ -29,6 +29,38 @@ export interface Story extends StorySummary {
   next: StorySummary | null;
 }
 
+/** A section of the homepage, from the `homePage` document's sections array. */
+export interface FeaturedStoryBlock {
+  _key: string;
+  _type: 'featuredStory';
+  linkLabel?: string;
+  /** The chosen story, or null to show the newest one. */
+  story: StorySummary | null;
+}
+
+export interface StoryGridBlock {
+  _key: string;
+  _type: 'storyGrid';
+  heading?: string;
+  limit?: number;
+  /** Hand-picked stories, or null to show every story except the featured one. */
+  stories: StorySummary[] | null;
+}
+
+export interface AboutBlock {
+  _key: string;
+  _type: 'about';
+  heading?: string;
+}
+
+export type HomeSection = FeaturedStoryBlock | StoryGridBlock | AboutBlock;
+
+export interface HomePage {
+  _id: string;
+  _type: 'homePage';
+  sections: HomeSection[] | null;
+}
+
 export interface Page {
   title: string;
   slug: string;
@@ -40,6 +72,15 @@ export interface Page {
 
 export const siteSettingsQuery = defineQuery(`*[_type == "siteSettings"][0]{
   title, authorName, about, email, portrait
+}`);
+
+export const homePageQuery = defineQuery(`*[_type == "homePage"][0]{
+  _id, _type,
+  sections[]{
+    _key, _type, linkLabel, heading, limit,
+    story->{ title, "slug": slug.current, place, startDate, endDate, intro, coverImage },
+    stories[]->{ title, "slug": slug.current, place, startDate, endDate, intro, coverImage }
+  }
 }`);
 
 /** Newest first. The first result is the featured story on the homepage. */

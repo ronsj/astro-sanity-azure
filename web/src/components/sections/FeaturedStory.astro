@@ -8,9 +8,10 @@ import TextLink from '../ui/TextLink.astro';
 /** The latest story, at the top of the homepage. */
 interface Props {
   story: StorySummary;
+  linkLabel?: string;
 }
 
-const { story } = Astro.props;
+const { story, linkLabel = 'Read the story' } = Astro.props;
 const href = `/stories/${story.slug}`;
 ---
 

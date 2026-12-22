@@ -8,9 +8,10 @@ import TextLink from '../ui/TextLink.astro';
 interface Props {
   id?: string;
   settings: SiteSettings;
+  heading?: string;
 }
 
-const { id, settings } = Astro.props;
+const { id, settings, heading = 'About' } = Astro.props;
 ---
 
 <section id={id} class="flex flex-wrap items-end gap-x-column gap-y-8 pt-section">
@@ -26,7 +27,7 @@ const { id, settings } = Astro.props;
     </div>
   )}
   <div class="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
-    <SectionTitle>About</SectionTitle>
+    <SectionTitle>{heading}</SectionTitle>
     {settings.about && (
       <p class="m-0 max-w-[34ch] serif text-statement text-pretty">{settings.about}</p>
     )}

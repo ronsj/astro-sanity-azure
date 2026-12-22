@@ -1,25 +1,25 @@
 ---
-import AboutSection from '../components/sections/AboutSection.astro';
-import FeaturedStory from '../components/sections/FeaturedStory.astro';
-import StoryGrid from '../components/sections/StoryGrid.astro';
+import HomeSections from '../components/sections/HomeSections.astro';
 import Layout from '../layouts/Layout.astro';
 import { loadQuery } from '../sanity/load-query';
 import {
+  homePageQuery,
   siteSettingsQuery,
   storiesQuery,
+  type HomePage,
   type SiteSettings,
   type StorySummary,
 } from '../sanity/queries';
 
-const [settings, stories] = await Promise.all([
+const [settings, stories, homePage] = await Promise.all([
   loadQuery<SiteSettings | null>(Astro.cookies, siteSettingsQuery),
   loadQuery<StorySummary[]>(Astro.cookies, storiesQuery),
+  loadQuery<HomePage | null>(Astro.cookies, homePageQuery),
 ]);
 if (!settings && !__PREVIEW__) {
   // Stops a deploy that would replace the live homepage with an unnamed site.
   throw new Error('No published Site settings document. Fill it in and publish it in Studio.');
 }
-const [latest, ...earlier] = stories;
 const nav = [
   { href: '/#stories', label: 'Stories' },
   { href: '/#about', label: 'About' },
@@ -32,14 +32,5 @@ const nav = [
   settings={settings}
   nav={nav}
 >
-  {latest ? (
-    <FeaturedStory story={latest} />
-  ) : (
-    <div class="flex flex-col gap-4 pt-title-top">
-      <h1 class="m-0 serif text-display-lg">No stories yet</h1>
-      <p class="m-0 text-muted">Create and publish a story in Studio.</p>
-    </div>
-  )}
-  {earlier.length > 0 && <StoryGrid id="stories" title="Earlier stories" stories={earlier} />}
-  {settings && <AboutSection id="about" settings={settings} />}
+  <HomeSections page={homePage} stories={stories} settings={settings} />
 </Layout>
