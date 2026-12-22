@@ -1,6 +1,8 @@
 packages:
   - web
   - studio
+allowBuilds:
+  lefthook: true
 minimumReleaseAgeExclude:
   - '@astrojs/internal-helpers@0.14.1'
   - '@astrojs/markdown-satteri@0.5.1'

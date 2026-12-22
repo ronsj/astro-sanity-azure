@@ -10,7 +10,9 @@
     "build": "astro build",
     "build:preview": "cross-env PREVIEW=true astro build",
     "start:preview": "node --env-file=.env ./dist/server/entry.mjs",
-    "check": "astro check"
+    "check": "astro check",
+    "preview": "astro preview",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.2",
@@ -27,6 +29,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "cross-env": "^10.1.0",
     "typescript": "^6.0.3"
   }
