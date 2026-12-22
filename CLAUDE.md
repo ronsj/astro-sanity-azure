@@ -16,8 +16,9 @@ Astro site with Sanity as the CMS, hosted on Azure. Setup and deployment steps a
 - Publishing calls GitHub `repository_dispatch` from a Sanity webhook, which rebuilds the public site.
 
 ## Status
-- Tested against a mock Sanity API: both `web` builds, draft-mode enable/disable, page rendering. The Studio build, type checks and Bicep validation pass.
-- Not tested: a real Sanity project, clicking to edit in a live Studio, the Azure deployment, the GitHub workflows.
+- Tested locally against a real Sanity project (December 2026): both `web` builds, draft-mode enable/disable, page rendering, and click-to-edit from the Presentation tool with `pnpm dev`. The Studio build, type checks and Bicep validation pass.
+- The GitHub workflows run on push and their pnpm install and build steps pass. Their deploy steps have not run, because the Azure resources and the repository variables and secrets are not set up yet.
+- Not tested: the Azure deployment itself.
 
 ## Open questions
 - Is the code on GitHub or Azure DevOps? GitHub was assumed. For Azure DevOps, convert the workflows and the publish trigger.
