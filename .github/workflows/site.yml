@@ -1,0 +1,39 @@
+name: Deploy public site
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/site.yml']
+  repository_dispatch:
+    types: [sanity-publish] # sent by the Sanity webhook
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: true # several quick publishes need only the last build
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4 # version comes from packageManager in package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter web
+      - run: pnpm --filter web build
+        env:
+          PUBLIC_SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          PUBLIC_SANITY_DATASET: ${{ vars.SANITY_DATASET }}
+      - uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.SITE_DEPLOY_TOKEN }}
+          action: upload
+          app_location: web/dist
+          skip_app_build: true
+          skip_api_build: true
