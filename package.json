@@ -1,0 +1,14 @@
+{
+  "name": "astro-sanity-azure",
+  "private": true,
+  "packageManager": "pnpm@11.8.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "check": "pnpm -r check",
+    "build": "pnpm -r build",
+    "build:preview": "pnpm --filter web build:preview"
+  }
+}
