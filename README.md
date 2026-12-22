@@ -12,7 +12,7 @@ The repository is a pnpm workspace. `web` and `studio` are its two packages and 
 
 ## Run it locally
 
-You need Node 22.23.4 or newer and pnpm. The `.nvmrc` pins Node 24, the version CI and App Service use, so `nvm use` picks it for you. Run `corepack enable` to get the pnpm version pinned in `package.json`, or install it from <https://pnpm.io/installation>.
+You need Node 22.23.4 or newer and pnpm. The `.nvmrc` pins Node 24, the version CI and App Service use, so `nvm use` picks it for you. Then run `pnpm --version`. If it prints a version you are done: pnpm switches to the version pinned in `package.json` on its own. If pnpm is missing, install it with `npm install -g pnpm` or the standalone script from <https://pnpm.io/installation>.
 
 1. Create a project at <https://sanity.io/manage> with a **public** `production` dataset.
 2. Under **API > Tokens**, create a token with the **Viewer** role.
