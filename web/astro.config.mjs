@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import node from '@astrojs/node';
 import sanity from '@sanity/astro';
 import { defineConfig, envField } from 'astro/config';
+import tailwindcss from '@tailwindcss/vite';
 import { loadEnv } from 'vite';
 
 // One codebase, two builds:
@@ -81,5 +82,6 @@ export default defineConfig({
     // Bundle dependencies so App Service only needs the dist folder.
     ssr:
       isPreview && process.argv.includes('build') ? { noExternal: true, external: ['sharp'] } : {},
+    plugins: [tailwindcss()],
   },
 });

@@ -22,9 +22,11 @@
     "@sanity/client": "^8.18.0",
     "@sanity/image-url": "^2.2.0",
     "@sanity/preview-url-secret": "^4.1.5",
+    "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.3",
     "groq": "^7.1.0",
     "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
     "vite": "^8.4.5"
   },
   "devDependencies": {

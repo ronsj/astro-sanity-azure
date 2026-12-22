@@ -1,4 +1,6 @@
-/* Starter styles only. Replace with your own design. */
+@import 'tailwindcss';
+
+/* Starter styles only. Replace with your own design or Tailwind utilities. */
 body {
   margin: 0;
   font:
