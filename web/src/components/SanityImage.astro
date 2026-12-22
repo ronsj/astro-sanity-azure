@@ -13,22 +13,25 @@ interface Props {
 }
 
 const { image, width = 1600, height = 900, priority = false } = Astro.props;
-const src = createImageUrlBuilder(sanityClient).image(image).width(width).height(height).fit('crop').url();
+const src = createImageUrlBuilder(sanityClient)
+  .image(image)
+  .width(width)
+  .height(height)
+  .fit('crop')
+  .url();
 const alt = image.alt ?? '';
 ---
 
-{
-  __PREVIEW__ ? (
-    <img src={src} alt={alt} width={width} height={height} />
-  ) : (
-    <Image
-      src={src}
-      alt={alt}
-      width={width}
-      height={height}
-      priority={priority}
-      widths={[480, 800, 1200, width]}
-      sizes={`(min-width: ${width}px) ${width}px, 100vw`}
-    />
-  )
-}
+{__PREVIEW__ ? (
+  <img src={src} alt={alt} width={width} height={height} />
+) : (
+  <Image
+    src={src}
+    alt={alt}
+    width={width}
+    height={height}
+    priority={priority}
+    widths={[480, 800, 1200, width]}
+    sizes={`(min-width: ${width}px) ${width}px, 100vw`}
+  />
+)}

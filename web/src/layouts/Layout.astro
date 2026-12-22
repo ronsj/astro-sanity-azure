@@ -22,7 +22,9 @@ const draftMode = isDraftMode(Astro.cookies);
     {description && <meta name="description" content={stegaClean(description)} />}
   </head>
   <body>
-    <main><slot /></main>
+    <main>
+      <slot />
+    </main>
     {__PREVIEW__ && <VisualEditing enabled={draftMode} />}
   </body>
 </html>

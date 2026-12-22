@@ -14,11 +14,13 @@ export const page = defineType({
       description: 'Use "home" for the homepage.',
       options: { source: 'title' },
       validation: (rule) =>
-        rule.required().custom((slug) =>
-          !slug?.current || /^[a-z0-9-]+$/.test(slug.current)
-            ? true
-            : 'Use only lowercase letters, numbers and hyphens.',
-        ),
+        rule
+          .required()
+          .custom((slug) =>
+            !slug?.current || /^[a-z0-9-]+$/.test(slug.current)
+              ? true
+              : 'Use only lowercase letters, numbers and hyphens.',
+          ),
     }),
     defineField({ name: 'heading', type: 'string' }),
     defineField({ name: 'intro', type: 'text', rows: 3 }),

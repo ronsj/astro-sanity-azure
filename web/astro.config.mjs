@@ -51,7 +51,11 @@ export default defineConfig({
   env: {
     schema: {
       // Read when the server runs, so it is never written into the build.
-      SANITY_API_READ_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SANITY_API_READ_TOKEN: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
     },
   },
   vite: {
@@ -75,6 +79,7 @@ export default defineConfig({
           },
     },
     // Bundle dependencies so App Service only needs the dist folder.
-    ssr: isPreview && process.argv.includes('build') ? { noExternal: true, external: ['sharp'] } : {},
+    ssr:
+      isPreview && process.argv.includes('build') ? { noExternal: true, external: ['sharp'] } : {},
   },
 });

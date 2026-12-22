@@ -7,7 +7,9 @@ import { HOME_SLUG, pageQuery, type Page } from '../sanity/queries';
 const page = await loadQuery<Page | null>(Astro.cookies, pageQuery, { slug: HOME_SLUG });
 if (!page && !__PREVIEW__) {
   // Stops a deploy that would replace the live homepage with nothing.
-  throw new Error(`No published page has the slug "${HOME_SLUG}". Create and publish it in Studio.`);
+  throw new Error(
+    `No published page has the slug "${HOME_SLUG}". Create and publish it in Studio.`,
+  );
 }
 ---
 
