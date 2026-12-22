@@ -4,6 +4,7 @@
     "exclude": ["/static/*", "/vendor/*"]
   },
   "globalHeaders": {
+    "Content-Security-Policy": "frame-ancestors 'self' https://www.sanity.io",
     "X-Content-Type-Options": "nosniff",
     "X-Robots-Tag": "noindex, nofollow"
   }
