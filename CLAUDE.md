@@ -14,10 +14,10 @@ Astro site with Sanity as the CMS, hosted on Azure. Setup and deployment steps a
 - Preview runs on App Service with `@astrojs/node`, not Azure Functions. The only Astro adapter found for Static Web Apps was experimental and limited to `/api` routes.
 - Studio is a static app, so it has its own Static Web App.
 - Images are downloaded at build time so visitors never contact Sanity's CDN. The preview uses the CDN directly.
-- The static build swaps `@sanity/astro/visual-editing` for an empty stub, so no editor code reaches the public site.
+- The static build swaps `@sanity/astro/visual-editing` for an empty stub, so no editor code reaches the public site. The preview build swaps it for `web/src/preview/VisualEditing.astro`, a React island, because only the React version of the integration's component applies drag-to-reorder drops from Presentation.
 - Publishing calls GitHub `repository_dispatch` from a Sanity webhook, which rebuilds the public site.
 - The design (MyTravelBlog) lives as Tailwind tokens in `web/src/styles/global.css` (`@theme`: colours, type scale, spacing, measures). Components are split into `web/src/components/ui` (small reusable pieces) and `web/src/components/sections` (page regions). Fonts come from Google Fonts through Astro's Fontsource provider in `web/astro.config.mjs`, so they are bundled at build time and visitors never contact Google.
-- Content types: `siteSettings` (singleton), `story` (served at `/stories/[slug]`, newest first on the homepage) and `page` (served at `/[slug]`). The static build fails if no Site settings document is published.
+- Content types: `siteSettings` and `homePage` (singletons; the homepage is a `sections` array that editors reorder in Studio or by dragging in Presentation, rendered by `web/src/components/sections/HomeSections.astro`), `story` (served at `/stories/[slug]`, newest first on the homepage) and `page` (served at `/[slug]`). The static build fails if no Site settings document is published.
 
 ## Status
 
