@@ -1,0 +1,8 @@
+---
+import type { ImageValue } from '../sanity/queries';
+import SanityImage from './SanityImage.astro';
+
+const { node } = Astro.props as { node: ImageValue };
+---
+
+<SanityImage image={node} width={1200} height={675} />

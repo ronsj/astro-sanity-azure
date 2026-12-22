@@ -1,0 +1,28 @@
+---
+import { VisualEditing } from '@sanity/astro/visual-editing';
+import { stegaClean } from '@sanity/client/stega';
+import { isDraftMode } from '../sanity/load-query';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const draftMode = isDraftMode(Astro.cookies);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{stegaClean(title)}</title>
+    {description && <meta name="description" content={stegaClean(description)} />}
+  </head>
+  <body>
+    <main><slot /></main>
+    {__PREVIEW__ && <VisualEditing enabled={draftMode} />}
+  </body>
+</html>

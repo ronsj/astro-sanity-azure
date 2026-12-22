@@ -1,0 +1,34 @@
+---
+import { createImageUrlBuilder } from '@sanity/image-url';
+import { Image } from 'astro:assets';
+import { sanityClient } from 'sanity:client';
+import type { ImageValue } from '../sanity/queries';
+
+interface Props {
+  image: ImageValue;
+  width?: number;
+  height?: number;
+  /** Set for the main image at the top of a page, so it loads first. */
+  priority?: boolean;
+}
+
+const { image, width = 1600, height = 900, priority = false } = Astro.props;
+const src = createImageUrlBuilder(sanityClient).image(image).width(width).height(height).fit('crop').url();
+const alt = image.alt ?? '';
+---
+
+{
+  __PREVIEW__ ? (
+    <img src={src} alt={alt} width={width} height={height} />
+  ) : (
+    <Image
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      priority={priority}
+      widths={[480, 800, 1200, width]}
+      sizes={`(min-width: ${width}px) ${width}px, 100vw`}
+    />
+  )
+}

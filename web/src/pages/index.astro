@@ -1,0 +1,16 @@
+---
+import PageView from '../components/PageView.astro';
+import Layout from '../layouts/Layout.astro';
+import { loadQuery } from '../sanity/load-query';
+import { HOME_SLUG, pageQuery, type Page } from '../sanity/queries';
+
+const page = await loadQuery<Page | null>(Astro.cookies, pageQuery, { slug: HOME_SLUG });
+if (!page && !__PREVIEW__) {
+  // Stops a deploy that would replace the live homepage with nothing.
+  throw new Error(`No published page has the slug "${HOME_SLUG}". Create and publish it in Studio.`);
+}
+---
+
+<Layout title={page?.title ?? 'Home'} description={page?.intro}>
+  {page ? <PageView page={page} /> : <p>Create a page with the slug "{HOME_SLUG}" in Studio.</p>}
+</Layout>

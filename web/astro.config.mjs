@@ -1,0 +1,74 @@
+import { fileURLToPath } from 'node:url';
+import node from '@astrojs/node';
+import sanity from '@sanity/astro';
+import { defineConfig, envField } from 'astro/config';
+import { loadEnv } from 'vite';
+
+// One codebase, two builds:
+//   pnpm build          -> static files for Azure Static Web Apps (public site)
+//   pnpm build:preview  -> Node server for Azure App Service (click-to-edit)
+const isPreview = process.env.PREVIEW === 'true';
+
+const env = { ...loadEnv('', process.cwd(), ''), ...process.env };
+const projectId = env.PUBLIC_SANITY_PROJECT_ID;
+const dataset = env.PUBLIC_SANITY_DATASET;
+const studioUrl = env.STUDIO_URL || 'http://localhost:3333';
+if (!projectId || !dataset) {
+  throw new Error('Set PUBLIC_SANITY_PROJECT_ID and PUBLIC_SANITY_DATASET (see .env.example).');
+}
+
+/** Adds the draft-mode endpoints to the preview build only. */
+const draftModeRoutes = {
+  name: 'draft-mode-routes',
+  hooks: {
+    'astro:config:setup': ({ injectRoute }) => {
+      for (const action of ['enable', 'disable']) {
+        injectRoute({
+          pattern: `/api/draft-mode/${action}`,
+          entrypoint: new URL(`./src/preview/${action}.ts`, import.meta.url),
+        });
+      }
+    },
+  },
+};
+
+export default defineConfig({
+  output: isPreview ? 'server' : 'static',
+  adapter: isPreview ? node({ mode: 'standalone' }) : undefined,
+  integrations: [
+    sanity({
+      projectId,
+      dataset,
+      apiVersion: '2026-03-01',
+      useCdn: false, // builds run right after publishing, so never read a stale cache
+      stega: { studioUrl },
+    }),
+    ...(isPreview ? [draftModeRoutes] : []),
+  ],
+  // Lets the static build download images so visitors get them from Azure.
+  image: { remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }] },
+  env: {
+    schema: {
+      // Read when the server runs, so it is never written into the build.
+      SANITY_API_READ_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+    },
+  },
+  vite: {
+    define: {
+      __PREVIEW__: JSON.stringify(isPreview),
+      __STUDIO_ORIGIN__: JSON.stringify(new URL(studioUrl).origin),
+    },
+    // Keep editor code out of the public site.
+    resolve: {
+      alias: isPreview
+        ? {}
+        : {
+            '@sanity/astro/visual-editing': fileURLToPath(
+              new URL('./src/preview/no-visual-editing.ts', import.meta.url),
+            ),
+          },
+    },
+    // Bundle dependencies so App Service only needs the dist folder.
+    ssr: isPreview && process.argv.includes('build') ? { noExternal: true, external: ['sharp'] } : {},
+  },
+});

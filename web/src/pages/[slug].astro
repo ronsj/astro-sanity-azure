@@ -1,0 +1,21 @@
+---
+import PageView from '../components/PageView.astro';
+import Layout from '../layouts/Layout.astro';
+import { loadQuery } from '../sanity/load-query';
+import { HOME_SLUG, pageQuery, pageSlugsQuery, type Page } from '../sanity/queries';
+import { sanityClient } from 'sanity:client';
+
+// Used by the static build. The preview server ignores it and reads Astro.params.
+export async function getStaticPaths() {
+  const slugs = await sanityClient.fetch<string[]>(pageSlugsQuery, { home: HOME_SLUG });
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const page = await loadQuery<Page | null>(Astro.cookies, pageQuery, { slug });
+if (!page) return new Response('Page not found', { status: 404 });
+---
+
+<Layout title={page.title} description={page.intro}>
+  <PageView page={page} />
+</Layout>
