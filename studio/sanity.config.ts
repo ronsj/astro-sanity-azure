@@ -12,6 +12,8 @@ if (!projectId || !dataset) {
   throw new Error('Set SANITY_STUDIO_PROJECT_ID and SANITY_STUDIO_DATASET (see .env.example).');
 }
 
+const singletons = new Set(['siteSettings', 'homePage']);
+
 export default defineConfig({
   name: 'default',
   title: 'Website',
@@ -29,13 +31,13 @@ export default defineConfig({
   ],
   schema: { types: schemaTypes },
   document: {
-    // Site settings is a singleton: it can't be created again, removed or copied.
+    // Singletons can't be created again, unpublished, deleted or duplicated.
     newDocumentOptions: (options, { creationContext }) =>
       creationContext.type === 'global'
-        ? options.filter((option) => option.templateId !== 'siteSettings')
+        ? options.filter((option) => !singletons.has(option.templateId))
         : options,
     actions: (actions, { schemaType }) =>
-      schemaType === 'siteSettings'
+      singletons.has(schemaType)
         ? actions.filter(
             ({ action }) => !['unpublish', 'delete', 'duplicate'].includes(action ?? ''),
           )

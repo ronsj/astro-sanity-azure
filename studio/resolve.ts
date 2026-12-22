@@ -18,6 +18,9 @@ export const resolve: PresentationPluginOptions['resolve'] = {
     siteSettings: defineLocations({
       locations: [{ title: 'Home', href: '/' }],
     }),
+    homePage: defineLocations({
+      locations: [{ title: 'Home', href: '/' }],
+    }),
     page: defineLocations({
       select: { title: 'title', slug: 'slug.current' },
       resolve: (doc) => ({
@@ -27,7 +30,7 @@ export const resolve: PresentationPluginOptions['resolve'] = {
   },
   mainDocuments: defineDocuments([
     { route: '/stories/:slug', filter: `_type == "story" && slug.current == $slug` },
-    { route: '/', filter: `_type == "siteSettings"` },
+    { route: '/', filter: `_type == "homePage"` },
     { route: '/:slug', filter: `_type == "page" && slug.current == $slug` },
   ]),
 };
