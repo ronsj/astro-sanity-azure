@@ -34,6 +34,7 @@ const draftModeRoutes = {
 
 export default defineConfig({
   output: isPreview ? 'server' : 'static',
+  devToolbar: { enabled: false },
   adapter: isPreview ? node({ mode: 'standalone' }) : undefined,
   integrations: [
     sanity({
