@@ -3,15 +3,24 @@ import { perspectiveCookieName } from '@sanity/preview-url-secret/constants';
 import type { AstroCookies } from 'astro';
 import { SANITY_API_READ_TOKEN } from 'astro:env/server';
 import { sanityClient } from 'sanity:client';
+import { readDraftSession } from '../preview/session';
 
-/** The static build never reads cookies, so it always returns false there. */
-export function isDraftMode(cookies: AstroCookies): boolean {
-  return __PREVIEW__ && cookies.has(perspectiveCookieName);
+/**
+ * The perspective from a genuine draft-mode cookie, or null when the request
+ * is not in draft mode. The static build never reads cookies, so it is always
+ * null there. A cookie that was not signed by enable.ts is ignored.
+ */
+function draftPerspective(cookies: AstroCookies): string | null {
+  if (!__PREVIEW__ || !SANITY_API_READ_TOKEN) return null;
+  return readDraftSession(cookies.get(perspectiveCookieName)?.value, SANITY_API_READ_TOKEN);
 }
 
-/** Cookie value is a name such as "drafts", or a list of content releases. */
-function parsePerspective(value: string | undefined): ClientPerspective {
-  if (!value) return 'drafts';
+export function isDraftMode(cookies: AstroCookies): boolean {
+  return draftPerspective(cookies) !== null;
+}
+
+/** Perspective is a name such as "drafts", or a list of content releases. */
+function parsePerspective(value: string): ClientPerspective {
   try {
     const parsed: unknown = JSON.parse(value);
     if (Array.isArray(parsed)) return parsed as ClientPerspective;
@@ -27,14 +36,12 @@ export async function loadQuery<T>(
   query: string,
   params: QueryParams = {},
 ): Promise<T> {
-  if (!isDraftMode(cookies)) {
+  const perspective = draftPerspective(cookies);
+  if (perspective === null) {
     return sanityClient.fetch<T>(query, params, { perspective: 'published', stega: false });
   }
-  if (!SANITY_API_READ_TOKEN) {
-    throw new Error('SANITY_API_READ_TOKEN is required in draft mode.');
-  }
   return sanityClient.fetch<T>(query, params, {
-    perspective: parsePerspective(cookies.get(perspectiveCookieName)?.value),
+    perspective: parsePerspective(perspective),
     stega: true,
     resultSourceMap: 'withKeyArraySelector',
     token: SANITY_API_READ_TOKEN,
